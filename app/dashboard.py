@@ -87,13 +87,13 @@ def _table_approximate_counts(db: Session, table_names: list[str]) -> dict[str, 
         db_name = db.execute(text('SELECT DATABASE()')).scalar_one()
         rows = db.execute(
             text('''
-                SELECT table_name, table_rows
+                SELECT table_name AS table_name, table_rows AS table_rows
                 FROM information_schema.tables
                 WHERE table_schema = :db_name AND table_name IN :table_names
             '''),
             {'db_name': db_name, 'table_names': tuple(table_names)},
         ).all()
-        return {row.table_name.lower(): int(row.table_rows or 0) for row in rows}
+        return {str(row[0]).lower(): int(row[1] or 0) for row in rows}
     except Exception as exc:
         logger.warning('Failed to fetch approximate counts: %s', exc)
         return {}

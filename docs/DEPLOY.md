@@ -80,19 +80,7 @@ sudo systemctl start tg-monitor
 
 ### Option 2: Docker
 
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-RUN mkdir -p data
-
-EXPOSE 8098
-CMD ["python", "main.py"]
-```
+The repository includes a root `Dockerfile` (using Debian prebuilt `python3-pyqt5` and build tools for multi-arch compatibility, including `arm64`). Create `.env` from `.env.example` with `APP_HOST=0.0.0.0`, then run:
 
 ```bash
 docker build -t tg-monitor .
@@ -107,34 +95,21 @@ docker run -d \
 
 ### Option 3: Docker Compose
 
-```yaml
-version: '3.8'
+The repository includes a root `docker-compose.yml` with a MySQL 8.0 service and healthcheck.
 
-services:
-  mysql:
-    image: mysql:8.0
-    environment:
-      MYSQL_ROOT_PASSWORD: your_password
-      MYSQL_DATABASE: tg_monitor
-    volumes:
-      - mysql_data:/var/lib/mysql
-    ports:
-      - "3306:3306"
-
-  tg-monitor:
-    build: .
-    ports:
-      - "8098:8098"
-    volumes:
-      - ./data:/app/data
-      - ./.env:/app/.env
-    depends_on:
-      - mysql
-    restart: unless-stopped
-
-volumes:
-  mysql_data:
-```
+1. Copy `.env.example` to `.env` and update the key settings for container networking:
+   ```bash
+   cp .env.example .env
+   ```
+   ```env
+   APP_HOST=0.0.0.0
+   DATABASE_HOST=mysql
+   DATABASE_PASSWORD=your_secure_password
+   ```
+2. Build and start:
+   ```bash
+   docker compose up -d --build
+   ```
 
 ---
 
